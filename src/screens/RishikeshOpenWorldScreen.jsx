@@ -35,6 +35,7 @@ export default function RishikeshOpenWorldScreen({
   onOpenVibeQuiz,
   onOpenDestination,
   onOpenLeaderboard,
+  onTreasureProgress,
   onUnlockTreasureBadge,
 }) {
   const mountRef = useRef(null);
@@ -67,6 +68,8 @@ export default function RishikeshOpenWorldScreen({
 
   const treasureCbRef = useRef(onUnlockTreasureBadge);
   treasureCbRef.current = onUnlockTreasureBadge;
+  const treasureProgressCbRef = useRef(onTreasureProgress);
+  treasureProgressCbRef.current = onTreasureProgress;
 
   const spotCbRef = useRef((sid) => {
     setTelemetry((prev) => ({
@@ -95,6 +98,7 @@ export default function RishikeshOpenWorldScreen({
       onTreasureFound: (chest, nextFoundIds) => {
         const xpTotal = nextFoundIds.length * 200;
         saveTreasureState({ foundIds: nextFoundIds, xp: xpTotal });
+        treasureProgressCbRef.current?.(nextFoundIds.length);
         if (nextFoundIds.length >= TREASURE_CHESTS.length) {
           treasureCbRef.current?.(xpTotal);
         }

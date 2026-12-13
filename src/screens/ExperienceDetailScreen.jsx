@@ -1,4 +1,4 @@
-import React, { useMemo, useState } from 'react';
+import React, { useEffect, useMemo, useState } from 'react';
 import {
   AlertTriangle,
   ArrowLeft,
@@ -47,6 +47,12 @@ export default function ExperienceDetailScreen({
   const [hasGuardian, setHasGuardian] = useState(false);
   const [addedPlannerNotice, setAddedPlannerNotice] = useState(false);
   const [selectedCollectionId, setSelectedCollectionId] = useState(collections[0]?.id || '');
+
+  useEffect(() => {
+    if (collections.length > 0 && !collections.some((c) => c.id === selectedCollectionId)) {
+      setSelectedCollectionId(collections[0].id);
+    }
+  }, [collections, selectedCollectionId]);
 
   const eligibility = useMemo(
     () => checkTravelerEligibility(experience, travelerAge, hasGuardian),

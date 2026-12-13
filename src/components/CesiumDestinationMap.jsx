@@ -10,6 +10,7 @@ import {
   Sparkles,
 } from 'lucide-react';
 import { EXPERIENCES } from '../data/destinationsData';
+import { disposeSceneResources } from '../games/gameHelpers';
 import { getOpenStreetMapUrl, getVerifiedDirectionsUrl, loadCesiumLibrary } from '../modules/maps';
 
 export default function CesiumDestinationMap({
@@ -92,6 +93,7 @@ export default function CesiumDestinationMap({
   useEffect(() => {
     if (engineMode !== 'cesium') return;
     let disposed = false;
+    let clickHandler = null;
 
     async function initCesium() {
       setCesiumStatus('loading');
@@ -172,8 +174,8 @@ export default function CesiumDestinationMap({
           duration: 1.4,
         });
 
-        const handler = new Cesium.ScreenSpaceEventHandler(viewer.scene.canvas);
-        handler.setInputAction((movement) => {
+        clickHandler = new Cesium.ScreenSpaceEventHandler(viewer.scene.canvas);
+        clickHandler.setInputAction((movement) => {
           const picked = viewer.scene.pick(movement.position);
           if (Cesium.defined(picked) && picked.id?.id) {
             setSelectedMarkerId(picked.id.id);
@@ -190,6 +192,10 @@ export default function CesiumDestinationMap({
 
     return () => {
       disposed = true;
+      if (clickHandler && !clickHandler.isDestroyed()) {
+        clickHandler.destroy();
+        clickHandler = null;
+      }
       if (viewerRef.current && !viewerRef.current.isDestroyed()) {
         viewerRef.current.destroy();
         viewerRef.current = null;
@@ -207,9 +213,11 @@ export default function CesiumDestinationMap({
 
     const scene = new THREE.Scene();
     scene.background = new THREE.Color('#08110E');
+    const initW = Math.max(300, container.clientWidth);
+    const initH = Math.max(240, container.clientHeight);
     const camera = new THREE.PerspectiveCamera(
       48,
-      container.clientWidth / Math.max(1, container.clientHeight),
+      initW / initH,
       0.1,
       100
     );
@@ -217,8 +225,8 @@ export default function CesiumDestinationMap({
     camera.lookAt(0, 0, 0);
 
     const renderer = new THREE.WebGLRenderer({ antialias: true });
-    renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
-    renderer.setSize(container.clientWidth, container.clientHeight);
+    renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
+    renderer.setSize(initW, initH);
     container.innerHTML = '';
     container.appendChild(renderer.domElement);
 
@@ -300,9 +308,18 @@ export default function CesiumDestinationMap({
     const onUp = () => {
       dragging = false;
     };
+    const onResize = () => {
+      if (!container) return;
+      const nw = Math.max(300, container.clientWidth);
+      const nh = Math.max(240, container.clientHeight);
+      camera.aspect = nw / nh;
+      camera.updateProjectionMatrix();
+      renderer.setSize(nw, nh);
+    };
     domEl.addEventListener('pointerdown', onDown);
     window.addEventListener('pointermove', onMove);
     window.addEventListener('pointerup', onUp);
+    window.addEventListener('resize', onResize);
 
     let animId;
     const animate = () => {
@@ -320,9 +337,9 @@ export default function CesiumDestinationMap({
       domEl.removeEventListener('pointerdown', onDown);
       window.removeEventListener('pointermove', onMove);
       window.removeEventListener('pointerup', onUp);
-      geo.dispose();
-      markerMeshes.forEach((m) => m.geometry.dispose());
-      renderer.dispose();
+      window.removeEventListener('resize', onResize);
+      disposeSceneResources(scene, renderer);
+      container.innerHTML = '';
     };
   }, [showThreeRelief, destination, markers, selectedMarker?.id]);
 

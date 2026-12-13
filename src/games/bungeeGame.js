@@ -39,6 +39,7 @@ export function createBungeeController(container, callbacks = {}) {
   let velY = 0;
   let jumpElapsed = 0;
   let bounceCount = 0;
+  let reboundArmed = false;
 
   let score = 0;
   let coins = 0;
@@ -362,13 +363,19 @@ export function createBungeeController(container, callbacks = {}) {
         velY = Math.abs(velY) * 0.72 + 12;
       }
 
+      if (velY < -2) {
+        reboundArmed = true;
+      }
+
       if (phase === 'falling' && ((velY > 2 && posY < 26) || jumpElapsed > 4.5)) {
         phase = 'rebound';
         bounceCount = 1;
+        reboundArmed = false;
         score += 200;
         gameAudio.playCheckpoint();
-      } else if (phase === 'rebound' && velY > 1 && posY < 24 && jumpElapsed > 5.0) {
+      } else if (phase === 'rebound' && reboundArmed && velY > 1 && posY < 24) {
         bounceCount += 1;
+        reboundArmed = false;
       }
 
       if (phase === 'rebound' && jumpElapsed > 8.5) {

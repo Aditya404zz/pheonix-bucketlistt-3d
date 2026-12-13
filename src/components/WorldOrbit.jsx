@@ -166,6 +166,9 @@ export default function WorldOrbit({
   useEffect(() => {
     let animId;
     let lastTs = performance.now();
+    let lastProjectedAngle = null;
+    let lastStageW = null;
+    let lastStageH = null;
 
     const tick = (now) => {
       animId = requestAnimationFrame(tick);
@@ -191,6 +194,18 @@ export default function WorldOrbit({
           }
         }
       }
+
+      if (
+        lastProjectedAngle !== null &&
+        Math.abs(angleRef.current - lastProjectedAngle) < 0.00005 &&
+        lastStageW === stageSize.w &&
+        lastStageH === stageSize.h
+      ) {
+        return;
+      }
+      lastProjectedAngle = angleRef.current;
+      lastStageW = stageSize.w;
+      lastStageH = stageSize.h;
 
       const rx = Math.min(stageSize.w * 0.4, 450);
       const ry = Math.min(stageSize.h * 0.24, 108);

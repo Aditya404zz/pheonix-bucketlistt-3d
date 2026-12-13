@@ -467,12 +467,12 @@ export function createZiplineController(container, callbacks = {}) {
     }
     trolleyGroup.position.copy(cablePt);
 
-    // Angle trolley slightly along cable direction
-    const aheadPt = getCablePoint(Math.min(1, progressT + 0.02));
+    // Angle trolley along cable direction (non-camera lookAt points +Z toward -Z, flipping local +X to world -X)
+    const aheadPt = getCablePoint(progressT + 0.02);
     trolleyGroup.lookAt(aheadPt);
 
-    // Swing rider laterally on harness pivot
-    riderPivot.position.x = swingX;
+    // Swing rider laterally in world-aligned screen direction
+    riderPivot.position.x = -swingX;
     riderPivot.rotation.z = -swingX * 0.22;
     characterBody.rotation.x = boostActive > 0 ? 0.55 : 0.15; // Aero tuck on boost
     trolleyGroup.visible = invulnTimer > 0 ? Math.floor(timer * 18) % 2 === 0 : true;

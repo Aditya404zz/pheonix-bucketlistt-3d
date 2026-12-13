@@ -177,7 +177,7 @@ export const OPEN_WORLD_SPOTS = {
 
 export const SURROUNDING_WORLD_LABELS = [
   { label: 'Lakshman Jhula', x: 16.5, y: 6.4, z: 4 },
-  { label: 'NIM Beach (Finish)', x: -6.0, y: 2.6, z: 26 },
+  { label: 'NIM Beach (Finish)', x: -12.8, y: 2.6, z: 26 },
   { label: 'Janaki Setu', x: -0.1, y: 6.0, z: 44 },
   { label: 'Ram Jhula', x: -12.6, y: 6.0, z: 68 },
   { label: 'Swarg Ashram', x: 14.0, y: 4.5, z: 68 },
@@ -191,8 +191,8 @@ export const TREASURE_CHESTS = [
     name: 'Sacred Conch of Triveni',
     area: 'Triveni Ghat Steps',
     clue: 'Seek where evening brass diya lamps meet the southern ghat stone steps.',
-    x: -47.2,
-    z: 100.8,
+    x: -49.0,
+    z: 88.5,
     xp: 200,
     color: '#FBBF24',
   },
@@ -211,7 +211,7 @@ export const TREASURE_CHESTS = [
     name: 'River Guide’s Compass',
     area: 'NIM Beach Sandbars',
     clue: 'Left behind on golden sandbars downstream where 12 km rafts finish at NIM Beach.',
-    x: -5.5,
+    x: -12.8,
     z: 27.5,
     xp: 200,
     color: '#FF5E2B',

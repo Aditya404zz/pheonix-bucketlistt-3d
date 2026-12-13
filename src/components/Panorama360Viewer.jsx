@@ -18,17 +18,19 @@ export default function Panorama360Viewer({ destinationId, destinationName, acce
     if (!container) return;
 
     const scene = new THREE.Scene();
+    const initW = Math.max(280, container.clientWidth);
+    const initH = Math.max(220, container.clientHeight);
     const camera = new THREE.PerspectiveCamera(
       70,
-      container.clientWidth / Math.max(1, container.clientHeight),
+      initW / initH,
       0.1,
       1100
     );
     camera.position.set(0, 0, 0.01);
 
     const renderer = new THREE.WebGLRenderer({ antialias: true });
-    renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
-    renderer.setSize(container.clientWidth, container.clientHeight);
+    renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
+    renderer.setSize(initW, initH);
     container.innerHTML = '';
     container.appendChild(renderer.domElement);
 
@@ -140,6 +142,7 @@ export default function Panorama360Viewer({ destinationId, destinationName, acce
       material.dispose();
       texture.dispose();
       renderer.dispose();
+      container.innerHTML = '';
     };
   }, [destinationId]);
 

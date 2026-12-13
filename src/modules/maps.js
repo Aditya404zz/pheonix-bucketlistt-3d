@@ -2,10 +2,10 @@
 // Uses verified destination-level coordinates and optional approximate area coordinates.
 // Never fabricates exact meeting-point coordinates when unverified.
 
-export function getVerifiedDirectionsUrl(lat, lng, label = '') {
+export function getVerifiedDirectionsUrl(lat, lng) {
   if (!Number.isFinite(lat) || !Number.isFinite(lng)) return null;
   const query = encodeURIComponent(`${lat},${lng}`);
-  return `https://www.google.com/maps/search/?api=1&query=${query}${label ? `&query_place_id=` : ''}`;
+  return `https://www.google.com/maps/search/?api=1&query=${query}`;
 }
 
 export function getOpenStreetMapUrl(lat, lng, zoom = 12) {

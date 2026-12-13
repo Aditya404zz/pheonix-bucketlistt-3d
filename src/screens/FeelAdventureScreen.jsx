@@ -26,7 +26,9 @@ export default function FeelAdventureScreen({ onProceedToSquad }) {
 
   const isPlayingRef = useRef(isPlaying);
   const timeRef = useRef(currentTime);
+  const volumeRef = useRef(volume);
   isPlayingRef.current = isPlaying;
+  volumeRef.current = volume;
 
   // Render first-person rafting POV into canvas and stream to HTML5 <video>
   useEffect(() => {
@@ -37,11 +39,12 @@ export default function FeelAdventureScreen({ onProceedToSquad }) {
     canvas.width = 960;
     canvas.height = 540;
     const ctx = canvas.getContext('2d');
+    let activeStream = null;
 
     if (typeof canvas.captureStream === 'function') {
       try {
-        const stream = canvas.captureStream(30);
-        video.srcObject = stream;
+        activeStream = canvas.captureStream(30);
+        video.srcObject = activeStream;
         video.muted = true;
         video.play().catch(() => {});
         setStreamAttached(true);
@@ -52,6 +55,7 @@ export default function FeelAdventureScreen({ onProceedToSquad }) {
 
     let animId;
     let lastTs = performance.now();
+    let uiTickAccum = 0;
 
     const drawFrame = (now) => {
       animId = requestAnimationFrame(drawFrame);
@@ -60,7 +64,11 @@ export default function FeelAdventureScreen({ onProceedToSquad }) {
 
       if (isPlayingRef.current) {
         timeRef.current = (timeRef.current + dt) % DURATION_SEC;
-        setCurrentTime(timeRef.current);
+        uiTickAccum += dt;
+        if (uiTickAccum >= 0.1) {
+          uiTickAccum = 0;
+          setCurrentTime(timeRef.current);
+        }
       }
 
       const t = timeRef.current;
@@ -189,6 +197,12 @@ export default function FeelAdventureScreen({ onProceedToSquad }) {
 
     return () => {
       cancelAnimationFrame(animId);
+      if (activeStream) {
+        activeStream.getTracks().forEach((track) => track.stop());
+      }
+      if (video) {
+        video.srcObject = null;
+      }
       soundscape.stop();
     };
   }, []);
@@ -196,7 +210,7 @@ export default function FeelAdventureScreen({ onProceedToSquad }) {
   // Sync Web Audio rapids rush with play & mute state
   useEffect(() => {
     if (isPlaying && !isMuted) {
-      soundscape.start('rapids', volume);
+      soundscape.start('rapids', volumeRef.current);
     } else {
       soundscape.stop();
     }

@@ -10,7 +10,12 @@ import {
   Trophy,
   Users,
 } from 'lucide-react';
-import { ADVENTURE_MAP, ADVENTURES_CATALOG } from '../data/adventuresConfig';
+import {
+  ADVENTURE_MAP,
+  ADVENTURES_CATALOG,
+  TOTAL_EXPLORER_BADGES,
+  TREASURE_BADGE,
+} from '../data/adventuresConfig';
 
 export default function LeaderboardScreen({
   playerProfile,
@@ -105,12 +110,12 @@ export default function LeaderboardScreen({
         </div>
       </div>
 
-      {/* Explorer Badge Collection (5 Badges) */}
+      {/* Explorer Badge Collection (7 Badges) */}
       <section className="rounded-[28px] bg-[#0B0C10]/90 backdrop-blur-xl border border-white/[0.09] p-5 sm:p-6 space-y-4">
         <div className="flex items-center justify-between">
           <h2 className="text-sm font-semibold uppercase tracking-[0.16em] text-[#E5DFD3] flex items-center gap-2">
             <Award className="w-4 h-4 text-[#FBBF24]" />
-            <span>Your Explorer Badges ({playerProfile.unlockedBadges.length}/6)</span>
+            <span>Your Explorer Badges ({playerProfile.unlockedBadges.length}/{TOTAL_EXPLORER_BADGES})</span>
           </h2>
           <button
             type="button"
@@ -121,7 +126,7 @@ export default function LeaderboardScreen({
           </button>
         </div>
 
-        <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-3">
+        <div className="grid grid-cols-2 sm:grid-cols-4 lg:grid-cols-7 gap-3">
           {ADVENTURES_CATALOG.map((adv) => {
             const unlocked = playerProfile.unlockedBadges.includes(adv.badge.name);
             const best = playerProfile.bestScores?.[adv.id] || 0;
@@ -150,6 +155,31 @@ export default function LeaderboardScreen({
               </button>
             );
           })}
+          {(() => {
+            const unlocked = playerProfile.unlockedBadges.includes(TREASURE_BADGE.badge.name);
+            const best = playerProfile.bestScores?.treasure || 0;
+            return (
+              <div
+                className={`p-4 rounded-2xl border text-left transition space-y-2 ${
+                  unlocked
+                    ? 'bg-[#1B1707] border-[#FACC15]/45'
+                    : 'bg-[#070E12] border-white/8 opacity-65'
+                }`}
+              >
+                <div className="flex items-center justify-between">
+                  <Award
+                    className="w-6 h-6"
+                    style={{ color: unlocked ? TREASURE_BADGE.badge.color : '#64748B' }}
+                  />
+                  <span className="text-[10px] font-mono text-[#93A69C]">
+                    {best > 0 ? `${best} XP` : '6 Chests'}
+                  </span>
+                </div>
+                <div className="text-xs font-bold text-[#F4F1EA]">{TREASURE_BADGE.badge.name}</div>
+                <div className="text-[11px] text-[#93A69C]">Open World</div>
+              </div>
+            );
+          })()}
         </div>
       </section>
 
@@ -187,6 +217,17 @@ export default function LeaderboardScreen({
                   {adv.shortTitle}
                 </button>
               ))}
+              <button
+                type="button"
+                onClick={() => setFilterAdv('treasure')}
+                className={`px-3 py-1 rounded-full text-xs font-medium cursor-pointer ${
+                  filterAdv === 'treasure'
+                    ? 'bg-[#FACC15] text-[#060C0E] font-bold'
+                    : 'bg-white/5 text-[#93A69C] hover:text-white'
+                }`}
+              >
+                Treasure
+              </button>
             </div>
           </div>
 

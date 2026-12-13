@@ -47,6 +47,8 @@ export function createCampingController(container, callbacks = {}) {
   const collectibles = [];
   const fireflies = [];
   const emberParticles = [];
+  const emberGeo = new THREE.SphereGeometry(0.06, 5, 5);
+  const emberMat = new THREE.MeshBasicMaterial({ color: '#FBBF24' });
 
   const TENT_POS = new THREE.Vector3(-4.5, 0, -2.5);
   const FIREPIT_POS = new THREE.Vector3(2.2, 0, -1.8);
@@ -438,10 +440,7 @@ export function createCampingController(container, callbacks = {}) {
       campfireFlames.rotation.y += dt * 3.5;
 
       if (Math.random() < 0.35 && emberParticles.length < 20) {
-        const em = new THREE.Mesh(
-          new THREE.SphereGeometry(0.06, 5, 5),
-          new THREE.MeshBasicMaterial({ color: '#FBBF24' })
-        );
+        const em = new THREE.Mesh(emberGeo, emberMat);
         em.position.copy(FIREPIT_POS).add(new THREE.Vector3((Math.random() - 0.5) * 0.4, 0.8, (Math.random() - 0.5) * 0.4));
         scene.add(em);
         emberParticles.push({ mesh: em, life: 0 });
@@ -632,6 +631,8 @@ export function createCampingController(container, callbacks = {}) {
       window.removeEventListener('resize', handleResize);
       gameAudio.stopAmbient();
       if (particles) particles.clear();
+      emberGeo.dispose();
+      emberMat.dispose();
       if (scene) disposeSceneResources(scene, renderer);
       if (container) container.innerHTML = '';
     },

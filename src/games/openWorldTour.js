@@ -73,7 +73,7 @@ export function createOpenWorldTour(container, hudCanvas, options = {}) {
       player.z = 19.0;
       player.angle = -Math.PI * 0.65;
     } else if (sid === 'rafting') {
-      player.x = 14.5;
+      player.x = 7.5;
       player.z = -36.0;
       player.angle = Math.PI * 0.5;
     } else if (sid === 'bungee') {
@@ -111,10 +111,12 @@ export function createOpenWorldTour(container, hudCanvas, options = {}) {
     player.speed = 0;
   }
 
+  const BRIDGE_RAMP_PAD = 5.5;
+
   function findBridgeAt(x, z) {
     for (let i = 0; i < WORLD_BRIDGES.length; i++) {
       const b = WORLD_BRIDGES[i];
-      if (z >= b.z - 2.6 && z <= b.z + 2.6 && x >= b.x0 - 3.5 && x <= b.x1 + 3.5) {
+      if (z >= b.z - 2.6 && z <= b.z + 2.6 && x >= b.x0 - BRIDGE_RAMP_PAD && x <= b.x1 + BRIDGE_RAMP_PAD) {
         return b;
       }
     }
@@ -124,10 +126,10 @@ export function createOpenWorldTour(container, hudCanvas, options = {}) {
   function terrainY(x, z) {
     const b = findBridgeAt(x, z);
     if (b) {
-      if (x < b.x0) return Math.max(0, ((x - (b.x0 - 3.5)) / 3.5) * b.deckH);
+      if (x < b.x0) return Math.max(0, ((x - (b.x0 - BRIDGE_RAMP_PAD)) / BRIDGE_RAMP_PAD) * b.deckH);
       if (x > b.x1) {
         if (b.name === 'Devprayag Gorge Bridge') return 2.6;
-        return Math.max(0, (((b.x1 + 3.5) - x) / 3.5) * b.deckH);
+        return Math.max(0, (((b.x1 + BRIDGE_RAMP_PAD) - x) / BRIDGE_RAMP_PAD) * b.deckH);
       }
       const t = (x - b.x0) / (b.x1 - b.x0);
       return b.deckH + Math.sin(t * Math.PI) * 1.1;
@@ -639,9 +641,11 @@ export function createOpenWorldTour(container, hudCanvas, options = {}) {
         addBox((sX0 + sX1) * 0.5, ym + 0.65, b.z + 1.8, sX1 - sX0, 0.16, 0.14, whiteMat);
       }
       // Approach ramps
-      addBox(b.x0 - 1.8, b.deckH * 0.5, b.z, 3.6, 0.26, 3.8, stoneMat).rotation.z = 0.58;
+      const rampSlope = Math.atan2(b.deckH, BRIDGE_RAMP_PAD);
+      const rampLen = Math.hypot(BRIDGE_RAMP_PAD, b.deckH);
+      addBox(b.x0 - BRIDGE_RAMP_PAD * 0.5, b.deckH * 0.5, b.z, rampLen, 0.26, 3.8, stoneMat).rotation.z = rampSlope;
       if (b.name !== 'Devprayag Gorge Bridge') {
-        addBox(b.x1 + 1.8, b.deckH * 0.5, b.z, 3.6, 0.26, 3.8, stoneMat).rotation.z = -0.58;
+        addBox(b.x1 + BRIDGE_RAMP_PAD * 0.5, b.deckH * 0.5, b.z, rampLen, 0.26, 3.8, stoneMat).rotation.z = -rampSlope;
       }
       // Twin suspension towers on Lakshman & Ram Jhula
       const tCol = b.name === 'Devprayag Gorge Bridge' ? flameMat : whiteMat;
@@ -921,8 +925,18 @@ export function createOpenWorldTour(container, hudCanvas, options = {}) {
       const sp = OPEN_WORLD_SPOTS[sid];
       if (!sp.miniGameId) return;
       const ring = createCheckpointRing(1.5, sp.color);
-      const px = sp.x + (sid === 'paragliding' ? -4.5 : -3.6);
-      const pz = sp.z + (sid === 'climbing' ? -5.0 : 4.2);
+      let px = sp.x - 3.6;
+      let pz = sp.z + (sid === 'climbing' ? -5.0 : 4.2);
+      if (sid === 'rafting') {
+        px = 6.2;
+        pz = -31.8;
+      } else if (sid === 'bungee') {
+        px = 79.5;
+        pz = -91.5;
+      } else if (sid === 'paragliding') {
+        px = -74.0;
+        pz = -88.5;
+      }
       const py = terrainY(px, pz) + 1.9;
       ring.position.set(px, py, pz);
       scene.add(ring);
@@ -1037,10 +1051,10 @@ export function createOpenWorldTour(container, hudCanvas, options = {}) {
 
     if (spot.id === 'rafting') {
       if (player.z >= 10) {
-        player.x = -6.0;
+        player.x = -12.8;
         player.z = 26.0;
       } else {
-        player.x = 14.5;
+        player.x = 7.5;
         player.z = -36.0;
       }
       if (!customMsg && raftDistM > 0) {
@@ -1158,7 +1172,7 @@ export function createOpenWorldTour(container, hudCanvas, options = {}) {
     let targetX = spot.x;
     let targetZ = spot.z + (spot.z > 70 ? -6.0 : 6.0);
     if (spotId === 'tapovan') { targetX = -26.5; targetZ = 19.0; }
-    if (spotId === 'rafting') { targetX = 14.5; targetZ = -36.0; }
+    if (spotId === 'rafting') { targetX = 7.5; targetZ = -36.0; }
     if (spotId === 'bungee') { targetX = 80.5; targetZ = -88.0; }
     if (spotId === 'zipline') { targetX = 59.0; targetZ = -44.0; }
     if (spotId === 'aarti') { targetX = -44.0; targetZ = 86.0; }
@@ -1184,8 +1198,8 @@ export function createOpenWorldTour(container, hudCanvas, options = {}) {
           const bd = Math.abs(player.z - WORLD_BRIDGES[bi].z) + Math.abs(targetZ - WORLD_BRIDGES[bi].z);
           if (bd < bestD) { bestD = bd; bestB = WORLD_BRIDGES[bi]; }
         }
-        autoQueue.push({ x: pEast ? bestB.x1 + 4.5 : bestB.x0 - 4.5, z: bestB.z });
-        autoQueue.push({ x: pEast ? bestB.x0 - 4.5 : bestB.x1 + 4.5, z: bestB.z });
+        autoQueue.push({ x: pEast ? bestB.x1 + BRIDGE_RAMP_PAD + 0.8 : bestB.x0 - BRIDGE_RAMP_PAD - 0.8, z: bestB.z });
+        autoQueue.push({ x: pEast ? bestB.x0 - BRIDGE_RAMP_PAD - 0.8 : bestB.x1 + BRIDGE_RAMP_PAD + 0.8, z: bestB.z });
       }
       if (spotId === 'paragliding' && (player.x > -66.0 || player.z < -104.0 || player.z > -84.0)) {
         autoQueue.push({ x: -35.0, z: -94.0 });
@@ -1281,7 +1295,7 @@ export function createOpenWorldTour(container, hudCanvas, options = {}) {
         const latSpeed = 12.2 + Math.min(4.8, (raftLevel - 1) * 0.8);
         raftLaneOffset = Math.max(-6.8, Math.min(6.8, raftLaneOffset + steerLeft * latSpeed * dt));
         raftYawVis += (steerLeft * 0.28 - raftYawVis) * Math.min(1.0, dt * 8.5);
-        const baseCurrent = reducedMotion ? 0 : Math.min(20.5, 9.2 + rideTime * 0.25);
+        const baseCurrent = Math.min(20.5, 9.2 + rideTime * 0.25);
         const pace = throttle > 0.2 ? 1.32 : throttle < -0.2 ? 0.62 : 1.0;
         player.z += baseCurrent * pace * dt;
         player.x = riverCenterX(player.z) + raftLaneOffset;
@@ -2110,7 +2124,7 @@ export function createOpenWorldTour(container, hudCanvas, options = {}) {
       camMode,
       showTreasurePins,
     };
-    const key = `${snap.selectedSpotId}:${snap.activeRide}:${snap.raftCrashed}:${snap.climbPhase}:${snap.climbHeightM}:${snap.raftDistM}:${snap.raftScore}:${snap.raftLevel}:${snap.foundIds.length}:${snap.nearestTreasure?.id || ''}:${snap.nearestTreasure?.distance || 0}:${snap.nearbyPortal?.gameId || ''}`;
+    const key = `${snap.selectedSpotId}:${snap.activeRide}:${snap.raftCrashed}:${snap.climbPhase}:${snap.climbHeightM}:${snap.raftDistM}:${snap.raftScore}:${snap.raftLevel}:${snap.foundIds.length}:${snap.nearestTreasure?.id || ''}:${snap.nearestTreasure?.distance || 0}:${snap.nearestTreasure?.bearingDeg || 0}:${snap.nearbyPortal?.gameId || ''}:${snap.visitedSpotIds.length}:${snap.camMode}:${snap.showTreasurePins}:${snap.rideStatusText}`;
     if (force || key !== lastSnapshot) {
       lastSnapshot = key;
       onTelemetry(snap);
@@ -2211,7 +2225,7 @@ export function createOpenWorldTour(container, hudCanvas, options = {}) {
     const dt = Math.min(0.05, Math.max(0.001, (now - lastTs) / 1000));
     lastTs = now;
     simTime += dt;
-    if (!reducedMotion) stepPhysics(dt);
+    stepPhysics(dt);
     if (particles) particles.update(dt);
     renderFrame();
     hudEmitAccum += dt;

@@ -58,6 +58,7 @@ export default function Navbar({
   classicStepIndex,
   onNavigateClassic,
   badgeCount = 0,
+  totalBadgeCount = 7,
   treasureCount = 0,
   playerNickname = 'Trailblazer',
   passCount = 0,
@@ -103,8 +104,7 @@ export default function Navbar({
             const Icon = item.icon;
             const active =
               activeView === item.id ||
-              (item.id === 'adventures' && (activeView === 'play' || activeView === 'rewards')) ||
-              (item.id === 'discover' && isPlatform);
+              (item.id === 'adventures' && (activeView === 'play' || activeView === 'rewards'));
 
             return (
               <button
@@ -177,7 +177,7 @@ export default function Navbar({
             <Award className="w-3.5 h-3.5 text-[#D2FF3A]" />
             <span className="hidden sm:inline max-w-[95px] truncate font-medium">{playerNickname}</span>
             <span className="px-1.5 py-0.5 rounded-full bg-[#D2FF3A]/15 text-[#D2FF3A] font-mono font-bold text-[11px]">
-              {badgeCount}/6
+              {badgeCount}/{totalBadgeCount}
             </span>
           </button>
 
@@ -201,8 +201,7 @@ export default function Navbar({
           const Icon = item.icon;
           const active =
             activeView === item.id ||
-            (item.id === 'adventures' && (activeView === 'play' || activeView === 'rewards')) ||
-            (item.id === 'discover' && isPlatform);
+            (item.id === 'adventures' && (activeView === 'play' || activeView === 'rewards'));
 
           return (
             <button

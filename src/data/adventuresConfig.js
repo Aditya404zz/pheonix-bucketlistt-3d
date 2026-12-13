@@ -293,6 +293,21 @@ export const ADVENTURE_MAP = Object.fromEntries(
   ADVENTURES_CATALOG.map((adv) => [adv.id, adv])
 );
 
+export const TREASURE_BADGE = {
+  id: 'badge-treasure',
+  adventureId: 'treasure',
+  shortTitle: 'Treasure Hunt',
+  title: '3D Open World Treasure Hunt',
+  badge: {
+    id: 'badge-treasure',
+    name: 'Treasure Hunter',
+    tagline: 'Unlocked all 6 hidden Rishikesh valley relics',
+    color: '#FACC15',
+  },
+};
+
+export const TOTAL_EXPLORER_BADGES = ADVENTURES_CATALOG.length + 1;
+
 export const ADVENTURE_QUIZ_QUESTIONS = [
   {
     id: 'element',
@@ -495,17 +510,25 @@ export function loadDemoLeaderboard() {
 
 export function recordRunToLeaderboard(profile, adventureId, score) {
   const adv = ADVENTURE_MAP[adventureId];
+  const badgeName =
+    adventureId === 'treasure'
+      ? TREASURE_BADGE.badge.name
+      : adv?.badge?.name || 'Explorer';
   const current = loadDemoLeaderboard();
+  const filtered =
+    adventureId === 'treasure'
+      ? current.filter((row) => !(row.adventureId === 'treasure' && row.isCurrentUser))
+      : current;
   const entry = {
     id: `player-${adventureId}-${Date.now()}`,
     nickname: profile.nickname || 'Trailblazer',
     adventureId,
     score: Math.round(score),
-    badge: adv?.badge?.name || 'Explorer',
+    badge: badgeName,
     isDemo: false,
     isCurrentUser: true,
   };
-  const updated = [entry, ...current]
+  const updated = [entry, ...filtered]
     .sort((a, b) => b.score - a.score)
     .slice(0, 30);
   try {

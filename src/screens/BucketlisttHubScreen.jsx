@@ -27,6 +27,7 @@ import {
   BUCKETLISTT_HUB_CATEGORIES,
   BUCKETLISTT_PLATFORM_PERKS,
   BUCKETLISTT_PROFIT_ADDONS,
+  TOTAL_EXPLORER_BADGES,
 } from '../data/adventuresConfig';
 import { DESTINATIONS } from '../data/destinationsData';
 import { getThemeArtworkUrl } from '../modules/media';
@@ -678,12 +679,12 @@ export default function BucketlisttHubScreen({
                   <span>{formatUrgencyTimer(perkSecLeft)}</span>
                 </span>
               ) : (
-                <span className="font-mono">{badgeCount}/6</span>
+                <span className="font-mono">{badgeCount}/{TOTAL_EXPLORER_BADGES}</span>
               )}
             </div>
             <div className="text-[11px] opacity-90">
               {badgeCount >= 2
-                ? `24h Urgency Perk: 10% off (-₹${explorerSavings.toLocaleString('en-IN')}) unlocked (${badgeCount}/6 badges)!`
+                ? `24h Urgency Perk: 10% off (-₹${explorerSavings.toLocaleString('en-IN')}) unlocked (${badgeCount}/${TOTAL_EXPLORER_BADGES} badges)!`
                 : badgeCount === 1
                 ? `24h Urgency Perk: 5% off (-₹${explorerSavings.toLocaleString('en-IN')}) unlocked! Win 1 more game for 10%.`
                 : 'Complete a 3D adventure to unlock up to 10% Explorer Discount on your Pass.'}

@@ -24,6 +24,7 @@ import {
   ADVENTURES_CATALOG,
   BUCKETLISTT_COMBOS,
   BUCKETLISTT_PLATFORM_PERKS,
+  TOTAL_EXPLORER_BADGES,
 } from '../data/adventuresConfig';
 import { getDestinationArtworkUrl } from '../utils/mediaGenerators';
 
@@ -101,7 +102,7 @@ export default function AdventureSelectionScreen({
             className="px-4 py-2.5 rounded-full bg-white/[0.05] border border-white/12 hover:border-[#00E5FF] text-xs sm:text-sm font-semibold text-[#FAFAFA] flex items-center gap-2 transition cursor-pointer"
           >
             <Trophy className="w-4 h-4 text-[#00E5FF]" />
-            <span>Board ({playerProfile.unlockedBadges.length}/6 Badges)</span>
+            <span>Board ({playerProfile.unlockedBadges.length}/{TOTAL_EXPLORER_BADGES} Badges)</span>
           </button>
         </div>
       </div>

@@ -24,6 +24,8 @@ export default function ImmersiveScreen({ onOpen3DMap }) {
   const [autoRotate, setAutoRotate] = useState(true);
   const [lookAngles, setLookAngles] = useState({ yaw: 0, pitch: 0 });
   const resetViewRef = useRef(() => {});
+  const autoRotateRef = useRef(autoRotate);
+  autoRotateRef.current = autoRotate;
 
   useEffect(() => {
     const container = containerRef.current;
@@ -118,7 +120,7 @@ export default function ImmersiveScreen({ onOpen3DMap }) {
 
     const animate = () => {
       animId = requestAnimationFrame(animate);
-      if (!isDragging && autoRotate) {
+      if (!isDragging && autoRotateRef.current) {
         lon += 0.06;
       }
 
@@ -154,8 +156,9 @@ export default function ImmersiveScreen({ onOpen3DMap }) {
       material.dispose();
       texture.dispose();
       renderer.dispose();
+      container.innerHTML = '';
     };
-  }, [autoRotate]);
+  }, []);
 
   useEffect(() => {
     const handleFsChange = () => {

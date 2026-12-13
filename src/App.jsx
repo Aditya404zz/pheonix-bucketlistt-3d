@@ -30,6 +30,8 @@ const RishikeshOpenWorldScreen = lazy(() => import('./screens/RishikeshOpenWorld
 import { loadTreasureState } from './data/openWorldData';
 import {
   ADVENTURE_MAP,
+  TOTAL_EXPLORER_BADGES,
+  TREASURE_BADGE,
   loadDemoLeaderboard,
   loadPlayerProfile,
   recordRunToLeaderboard,
@@ -139,28 +141,21 @@ export default function App() {
 
   const handleUnlockTreasureBadge = (treasureXp = 1200) => {
     setTreasureCount(loadTreasureState().foundIds.length);
-    setPlayerProfile((prev) => {
-      const badgeName = 'Treasure Hunter';
-      const nextBadges = prev.unlockedBadges.includes(badgeName)
-        ? prev.unlockedBadges
-        : [...prev.unlockedBadges, badgeName];
-      const updated = {
-        ...prev,
-        unlockedBadges: nextBadges,
-      };
-      savePlayerProfile(updated);
-      return updated;
-    });
-    const nextBoard = recordRunToLeaderboard(
-      { ...playerProfile },
-      'treasure',
-      treasureXp
-    ).map((row) =>
-      row.adventureId === 'treasure' && row.badge === 'Explorer'
-        ? { ...row, badge: 'Treasure Hunter' }
-        : row
-    );
-    setLeaderboardEntries(nextBoard);
+    const badgeName = TREASURE_BADGE.badge.name;
+    const nextBadges = playerProfile.unlockedBadges.includes(badgeName)
+      ? playerProfile.unlockedBadges
+      : [...playerProfile.unlockedBadges, badgeName];
+    const updated = {
+      ...playerProfile,
+      bestScores: {
+        ...playerProfile.bestScores,
+        treasure: Math.max(playerProfile.bestScores?.treasure || 0, Math.round(treasureXp)),
+      },
+      unlockedBadges: nextBadges,
+    };
+    savePlayerProfile(updated);
+    setPlayerProfile(updated);
+    setLeaderboardEntries(recordRunToLeaderboard(updated, 'treasure', treasureXp));
   };
 
   // Handle adventure completion -> update badges/scores/leaderboard -> open Rewards & Booking Conversion
@@ -169,24 +164,21 @@ export default function App() {
     const score = Math.round(summary?.score || 0);
     const badgeName = summary?.badgeEarned || adv?.badge?.name;
 
-    setPlayerProfile((prev) => {
-      const nextBest = Math.max(prev.bestScores?.[adventureId] || 0, score);
-      const nextBadges =
-        badgeName && !prev.unlockedBadges.includes(badgeName)
-          ? [...prev.unlockedBadges, badgeName]
-          : prev.unlockedBadges;
+    const nextBest = Math.max(playerProfile.bestScores?.[adventureId] || 0, score);
+    const nextBadges =
+      badgeName && !playerProfile.unlockedBadges.includes(badgeName)
+        ? [...playerProfile.unlockedBadges, badgeName]
+        : playerProfile.unlockedBadges;
 
-      const updated = {
-        ...prev,
-        bestScores: { ...prev.bestScores, [adventureId]: nextBest },
-        unlockedBadges: nextBadges,
-        completedRuns: (prev.completedRuns || 0) + 1,
-      };
-      savePlayerProfile(updated);
-      const nextBoard = recordRunToLeaderboard(updated, adventureId, score);
-      setLeaderboardEntries(nextBoard);
-      return updated;
-    });
+    const updated = {
+      ...playerProfile,
+      bestScores: { ...playerProfile.bestScores, [adventureId]: nextBest },
+      unlockedBadges: nextBadges,
+      completedRuns: (playerProfile.completedRuns || 0) + 1,
+    };
+    savePlayerProfile(updated);
+    setPlayerProfile(updated);
+    setLeaderboardEntries(recordRunToLeaderboard(updated, adventureId, score));
 
     setLastRunSummary(summary);
     setActiveAdventureId(adventureId);
@@ -380,6 +372,7 @@ export default function App() {
           classicStepIndex={screenIndex}
           onNavigateClassic={navigateToClassic}
           badgeCount={playerProfile.unlockedBadges.length}
+          totalBadgeCount={TOTAL_EXPLORER_BADGES}
           treasureCount={treasureCount}
           playerNickname={playerProfile.nickname}
           passCount={passItemIds.length}
@@ -434,6 +427,7 @@ export default function App() {
             onOpenVibeQuiz={() => navigateView('adventure_quiz')}
             onOpenDestination={(destId) => handleEnterDestination(destId || 'rishikesh')}
             onOpenLeaderboard={() => navigateView('leaderboard')}
+            onTreasureProgress={(count) => setTreasureCount(count)}
             onUnlockTreasureBadge={(xp) => {
               setTreasureCount(loadTreasureState().foundIds.length);
               handleUnlockTreasureBadge(xp);
@@ -632,6 +626,7 @@ export default function App() {
                 onPlayMiniGame={(gameId, spotId) => handlePlayAdventure(gameId, 'tour3d', spotId)}
                 onOpenVibeQuiz={() => navigateView('adventure_quiz')}
                 onOpenLeaderboard={() => navigateView('leaderboard')}
+                onTreasureProgress={(count) => setTreasureCount(count)}
                 onUnlockTreasureBadge={handleUnlockTreasureBadge}
               />
             )}

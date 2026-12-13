@@ -327,9 +327,14 @@ export function createCloudCluster(scale = 1) {
 export function createParticleSystem(scene) {
   const particles = [];
   const geo = new THREE.SphereGeometry(0.12, 6, 6);
+  const matCache = new Map();
 
   function spawnBurst(origin, color = '#FBBF24', count = 14, speed = 7) {
-    const mat = new THREE.MeshBasicMaterial({ color, transparent: true, opacity: 1 });
+    let mat = matCache.get(color);
+    if (!mat) {
+      mat = new THREE.MeshBasicMaterial({ color, transparent: true, opacity: 1 });
+      matCache.set(color, mat);
+    }
     for (let i = 0; i < count; i++) {
       const mesh = new THREE.Mesh(geo, mat);
       mesh.position.copy(origin);
@@ -340,7 +345,7 @@ export function createParticleSystem(scene) {
       const vy = Math.abs(Math.cos(phi)) * spd * 0.85 + 1.2;
       const vz = Math.sin(phi) * Math.sin(theta) * spd;
       scene.add(mesh);
-      particles.push({ mesh, mat, vx, vy, vz, life: 0, maxLife: 0.55 + Math.random() * 0.35 });
+      particles.push({ mesh, vx, vy, vz, life: 0, maxLife: 0.55 + Math.random() * 0.35 });
     }
   }
 
@@ -365,6 +370,9 @@ export function createParticleSystem(scene) {
   function clear() {
     particles.forEach((p) => scene.remove(p.mesh));
     particles.length = 0;
+    geo.dispose();
+    matCache.forEach((m) => m.dispose());
+    matCache.clear();
   }
 
   return { spawnBurst, update, clear };

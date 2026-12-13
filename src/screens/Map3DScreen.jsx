@@ -7,6 +7,7 @@ export default function Map3DScreen({
   onPlayMiniGame,
   onOpenVibeQuiz,
   onOpenLeaderboard,
+  onTreasureProgress,
   onUnlockTreasureBadge,
   playerProfile,
 }) {
@@ -18,6 +19,7 @@ export default function Map3DScreen({
       onOpenVibeQuiz={onOpenVibeQuiz}
       onOpenDestination={() => onExploreHotspot?.({ id: 'rafting' })}
       onOpenLeaderboard={onOpenLeaderboard}
+      onTreasureProgress={onTreasureProgress}
       onUnlockTreasureBadge={onUnlockTreasureBadge}
     />
   );
